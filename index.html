@@ -7,9 +7,7 @@
 <title>MONTAGE IA</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -17,41 +15,48 @@ body {
     background: #090a12;
     color: white;
     font-family: Arial, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     padding: 20px;
 }
 
 .container {
     width: 100%;
-    max-width: 750px;
+    max-width: 1000px;
+    margin: auto;
+}
+
+header {
     text-align: center;
-    background: #141522;
-    border: 1px solid #29283d;
-    border-radius: 20px;
-    padding: 35px 20px;
+    padding: 25px 10px;
 }
 
 h1 {
-    font-size: 34px;
-    letter-spacing: 4px;
+    font-size: 32px;
+    letter-spacing: 5px;
 }
 
-.subtitle {
-    color: #9999ad;
+.subtitle { color: #9999ad; }
+
+.panel {
+    background: #141522;
+    border: 1px solid #29283d;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 20px;
 }
+
+h2 { font-size: 19px; }
 
 .upload {
-    margin-top: 35px;
-    padding: 30px 15px;
+    text-align: center;
     border: 2px dashed #8655ff;
-    border-radius: 15px;
+    border-radius: 14px;
+    padding: 25px 12px;
     background: #1b1a2b;
 }
 
-input {
-    margin: 25px 0;
+input[type="file"] {
+    display: block;
+    margin: 20px auto;
     max-width: 100%;
 }
 
@@ -59,15 +64,115 @@ button {
     background: linear-gradient(135deg, #8655ff, #5429c9);
     color: white;
     border: none;
-    border-radius: 10px;
-    padding: 15px 25px;
-    font-size: 16px;
+    border-radius: 9px;
+    padding: 12px 18px;
+    font-size: 14px;
     cursor: pointer;
+    margin: 5px;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.delete {
+    background: #a82f48;
+}
+
+.secondary {
+    background: #343449;
 }
 
 #status {
     color: #b99aff;
-    margin-top: 20px;
+    margin-top: 18px;
+    overflow-wrap: anywhere;
+}
+
+.timeline {
+    background: #0d0e18;
+    border: 1px solid #303047;
+    border-radius: 12px;
+    padding: 15px;
+    min-height: 110px;
+    overflow-x: auto;
+}
+
+#clips {
+    display: flex;
+    gap: 10px;
+    min-height: 75px;
+    align-items: stretch;
+}
+
+.clip {
+    flex: 0 0 190px;
+    background: #29213f;
+    border: 1px solid #8655ff;
+    border-radius: 10px;
+    padding: 12px;
+    cursor: grab;
+    text-align: left;
+}
+
+.clip.dragging {
+    opacity: .4;
+}
+
+.clip strong {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.clip small { color: #c5b3ff; }
+
+.editor {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.editor label {
+    color: #aaaabe;
+    font-size: 13px;
+}
+
+.editor input {
+    width: 100%;
+    margin-top: 7px;
+    padding: 11px;
+    background: #090a12;
+    border: 1px solid #393950;
+    border-radius: 8px;
+    color: white;
+}
+
+.clip-controls {
+    margin-top: 10px;
+}
+
+.empty {
+    color: #77778b;
+    text-align: center;
+    width: 100%;
+    padding: 20px;
+}
+
+#exports a {
+    display: block;
+    color: #b99aff;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width: 550px) {
+    body { padding: 12px; }
+    h1 { font-size: 26px; }
+    .panel { padding: 15px; }
 }
 </style>
 </head>
@@ -76,18 +181,17 @@ button {
 
 <div class="container">
 
+<header>
 <h1>MONTAGE IA</h1>
+<p class="subtitle">Ton studio de montage vidéo intelligent.</p>
+</header>
 
-<p class="subtitle">
-Ton studio de montage vidéo intelligent.
-</p>
-
+<section class="panel">
 <div class="upload">
 
 <h2>Importer tes vidéos</h2>
 
 <form id="uploadForm">
-
 <input
 type="file"
 name="videos"
@@ -95,46 +199,303 @@ accept="video/*"
 multiple
 required
 >
-
-<br>
-
-<button type="submit">
-Importer les vidéos
-</button>
-
+<button type="submit">Importer les vidéos</button>
 </form>
 
 <p id="status"></p>
-
 </div>
+</section>
+
+<section class="panel">
+<h2>Ma timeline</h2>
+<p class="subtitle">
+Déplace les clips pour changer leur ordre.
+</p>
+
+<div class="timeline">
+<div id="clips">
+<div class="empty">Importe des vidéos pour commencer.</div>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Réglages du clip</h2>
+<div id="editor">
+<p class="subtitle">Sélectionne un clip dans la timeline.</p>
+</div>
+</section>
+
+<section class="panel">
+<h2>Exports</h2>
+<div id="exports">
+<p class="subtitle">Tes extraits créés apparaîtront ici.</p>
+</div>
+</section>
+
 </div>
 
 <script>
-document.getElementById("uploadForm")
-.addEventListener("submit", async function(e) {
-
-e.preventDefault();
-
+const form = document.getElementById("uploadForm");
 const status = document.getElementById("status");
-const data = new FormData(this);
+const clipsContainer = document.getElementById("clips");
+const editor = document.getElementById("editor");
+const exportsContainer = document.getElementById("exports");
 
-status.textContent = "Envoi des vidéos...";
+let clips = [];
+let selectedId = null;
+let draggedId = null;
 
-try {
-const response = await fetch("/upload", {
-method: "POST",
-body: data
-});
-
-const result = await response.json();
-
-status.textContent =
-result.message || result.erreur;
-
-} catch (error) {
-status.textContent = "Erreur lors de l'envoi.";
+function createId() {
+    return Date.now().toString() + Math.random().toString(16).slice(2);
 }
 
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return minutes + ":" + String(secs).padStart(2, "0");
+}
+
+function renderTimeline() {
+    clipsContainer.innerHTML = "";
+
+    if (clips.length === 0) {
+        clipsContainer.innerHTML =
+            '<div class="empty">Aucun clip dans la timeline.</div>';
+        editor.innerHTML =
+            '<p class="subtitle">Sélectionne un clip dans la timeline.</p>';
+        return;
+    }
+
+    clips.forEach(clip => {
+        const element = document.createElement("div");
+        element.className = "clip";
+        element.draggable = true;
+        element.dataset.id = clip.id;
+
+        if (clip.id === draggedId) {
+            element.classList.add("dragging");
+        }
+
+        const name = document.createElement("strong");
+        name.textContent = clip.nom;
+
+        const duration = document.createElement("small");
+        duration.textContent = formatTime(clip.duree) + " au total";
+
+        element.append(name, duration);
+
+        element.addEventListener("click", () => {
+            selectedId = clip.id;
+            renderTimeline();
+            renderEditor();
+        });
+
+        element.addEventListener("dragstart", () => {
+            draggedId = clip.id;
+            element.classList.add("dragging");
+        });
+
+        element.addEventListener("dragover", event => {
+            event.preventDefault();
+        });
+
+        element.addEventListener("drop", event => {
+            event.preventDefault();
+
+            const targetId = clip.id;
+            if (!draggedId || draggedId === targetId) return;
+
+            const from = clips.findIndex(c => c.id === draggedId);
+            const to = clips.findIndex(c => c.id === targetId);
+
+            const moved = clips.splice(from, 1)[0];
+            clips.splice(to, 0, moved);
+
+            draggedId = null;
+            renderTimeline();
+        });
+
+        element.addEventListener("dragend", () => {
+            draggedId = null;
+            renderTimeline();
+        });
+
+        clipsContainer.appendChild(element);
+    });
+
+    renderEditor();
+}
+
+function renderEditor() {
+    const clip = clips.find(c => c.id === selectedId);
+
+    if (!clip) {
+        editor.innerHTML =
+            '<p class="subtitle">Sélectionne un clip dans la timeline.</p>';
+        return;
+    }
+
+    editor.innerHTML = `
+        <p><strong>${escapeHTML(clip.nom)}</strong></p>
+
+        <div class="editor">
+            <label>
+                Début (secondes)
+                <input id="startInput" type="number"
+                    min="0" step="0.1" value="${clip.start}">
+            </label>
+
+            <label>
+                Durée (secondes)
+                <input id="durationInput" type="number"
+                    min="0.1" step="0.1" value="${clip.duration}">
+            </label>
+        </div>
+
+        <p class="subtitle">
+            Durée originale : ${clip.duree.toFixed(1)} secondes
+        </p>
+
+        <div class="clip-controls">
+            <button id="saveClip">Appliquer les réglages</button>
+            <button class="delete" id="deleteClip">Supprimer le clip</button>
+            <button id="exportClip">Créer cet extrait</button>
+        </div>
+    `;
+
+    document.getElementById("saveClip").onclick = () => {
+        const start = Number(document.getElementById("startInput").value);
+        const duration = Number(document.getElementById("durationInput").value);
+
+        if (
+            !Number.isFinite(start) ||
+            !Number.isFinite(duration) ||
+            start < 0 ||
+            duration <= 0 ||
+            start + duration > clip.duree
+        ) {
+            alert("Vérifie le début et la durée du clip.");
+            return;
+        }
+
+        clip.start = start;
+        clip.duration = duration;
+
+        status.textContent = "Réglages du clip enregistrés.";
+        renderTimeline();
+    };
+
+    document.getElementById("deleteClip").onclick = () => {
+        clips = clips.filter(c => c.id !== selectedId);
+        selectedId = null;
+        renderTimeline();
+        status.textContent = "Clip supprimé de la timeline.";
+    };
+
+    document.getElementById("exportClip").onclick = async () => {
+        const start = Number(document.getElementById("startInput").value);
+        const duration = Number(document.getElementById("durationInput").value);
+
+        if (
+            !Number.isFinite(start) ||
+            !Number.isFinite(duration) ||
+            start < 0 ||
+            duration <= 0 ||
+            start + duration > clip.duree
+        ) {
+            alert("Vérifie le début et la durée du clip.");
+            return;
+        }
+
+        const button = document.getElementById("exportClip");
+        button.disabled = true;
+        status.textContent = "Création de l'extrait...";
+
+        try {
+            const response = await fetch("/cut", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    video: clip.nom,
+                    start: start,
+                    duration: duration
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.erreur || "Erreur d'export");
+            }
+
+            const link = document.createElement("a");
+            link.href = "/download/" + encodeURIComponent(result.fichier);
+            link.textContent = "Télécharger " + result.fichier;
+            link.download = result.fichier;
+
+            exportsContainer.appendChild(link);
+            status.textContent = "Extrait créé avec succès !";
+
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    };
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const data = new FormData(this);
+    const button = this.querySelector("button");
+
+    button.disabled = true;
+    status.textContent = "Envoi et analyse des vidéos...";
+
+    try {
+        const response = await fetch("/upload", {
+            method: "POST",
+            body: data
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.erreur || "Erreur d'importation");
+        }
+
+        result.videos.forEach(video => {
+            clips.push({
+                id: createId(),
+                nom: video.nom,
+                duree: Number(video.duree),
+                start: 0,
+                duration: Number(video.duree)
+            });
+        });
+
+        status.textContent = result.message;
+        renderTimeline();
+
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
 });
 </script>
 
