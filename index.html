@@ -44,8 +44,6 @@ h1 {
     margin-bottom: 20px;
 }
 
-h2 { font-size: 19px; }
-
 .upload {
     text-align: center;
     border: 2px dashed #8655ff;
@@ -76,17 +74,24 @@ button:disabled {
     cursor: not-allowed;
 }
 
-.delete {
-    background: #a82f48;
-}
-
-.secondary {
-    background: #343449;
-}
+.delete { background: #a82f48; }
 
 #status {
     color: #b99aff;
     margin-top: 18px;
+    overflow-wrap: anywhere;
+}
+
+#videoPlayer {
+    width: 100%;
+    max-height: 420px;
+    background: black;
+    border-radius: 12px;
+    margin-top: 10px;
+}
+
+.player-name {
+    color: #b99aff;
     overflow-wrap: anywhere;
 }
 
@@ -116,9 +121,12 @@ button:disabled {
     text-align: left;
 }
 
-.clip.dragging {
-    opacity: .4;
+.clip.selected {
+    border: 2px solid #c2a7ff;
+    background: #403064;
 }
+
+.clip.dragging { opacity: .4; }
 
 .clip strong {
     display: block;
@@ -149,10 +157,6 @@ button:disabled {
     border: 1px solid #393950;
     border-radius: 8px;
     color: white;
-}
-
-.clip-controls {
-    margin-top: 10px;
 }
 
 .empty {
@@ -188,17 +192,10 @@ button:disabled {
 
 <section class="panel">
 <div class="upload">
-
 <h2>Importer tes vidéos</h2>
 
 <form id="uploadForm">
-<input
-type="file"
-name="videos"
-accept="video/*"
-multiple
-required
->
+<input type="file" name="videos" accept="video/*" multiple required>
 <button type="submit">Importer les vidéos</button>
 </form>
 
@@ -207,10 +204,15 @@ required
 </section>
 
 <section class="panel">
+<h2>Prévisualisation</h2>
+<p class="player-name" id="playerName">Aucune vidéo sélectionnée</p>
+
+<video id="videoPlayer" controls playsinline preload="metadata"></video>
+</section>
+
+<section class="panel">
 <h2>Ma timeline</h2>
-<p class="subtitle">
-Déplace les clips pour changer leur ordre.
-</p>
+<p class="subtitle">Sélectionne un clip pour le prévisualiser. Déplace-le pour changer son ordre.</p>
 
 <div class="timeline">
 <div id="clips">
@@ -241,6 +243,8 @@ const status = document.getElementById("status");
 const clipsContainer = document.getElementById("clips");
 const editor = document.getElementById("editor");
 const exportsContainer = document.getElementById("exports");
+const videoPlayer = document.getElementById("videoPlayer");
+const playerName = document.getElementById("playerName");
 
 let clips = [];
 let selectedId = null;
@@ -254,6 +258,36 @@ function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
     return minutes + ":" + String(secs).padStart(2, "0");
+}
+
+function selectClip(id) {
+    selectedId = id;
+    const clip = clips.find(c => c.id === id);
+
+    if (!clip) return;
+
+    const source = "/preview/" + encodeURIComponent(clip.nom);
+
+    if (videoPlayer.dataset.source !== source) {
+        videoPlayer.pause();
+        videoPlayer.src = source;
+        videoPlayer.dataset.source = source;
+    }
+
+    playerName.textContent = clip.nom;
+
+    const seekToClip = () => {
+        videoPlayer.currentTime = clip.start;
+    };
+
+    if (videoPlayer.readyState >= 1) {
+        seekToClip();
+    } else {
+        videoPlayer.addEventListener("loadedmetadata", seekToClip, { once: true });
+    }
+
+    renderTimeline();
+    renderEditor();
 }
 
 function renderTimeline() {
@@ -273,23 +307,18 @@ function renderTimeline() {
         element.draggable = true;
         element.dataset.id = clip.id;
 
-        if (clip.id === draggedId) {
-            element.classList.add("dragging");
-        }
+        if (clip.id === selectedId) element.classList.add("selected");
+        if (clip.id === draggedId) element.classList.add("dragging");
 
         const name = document.createElement("strong");
         name.textContent = clip.nom;
 
         const duration = document.createElement("small");
-        duration.textContent = formatTime(clip.duree) + " au total";
+        duration.textContent = formatTime(clip.duration);
 
         element.append(name, duration);
 
-        element.addEventListener("click", () => {
-            selectedId = clip.id;
-            renderTimeline();
-            renderEditor();
-        });
+        element.addEventListener("click", () => selectClip(clip.id));
 
         element.addEventListener("dragstart", () => {
             draggedId = clip.id;
@@ -342,26 +371,18 @@ function renderEditor() {
         <div class="editor">
             <label>
                 Début (secondes)
-                <input id="startInput" type="number"
-                    min="0" step="0.1" value="${clip.start}">
+                <input id="startInput" type="number" min="0" step="0.1" value="${clip.start}">
             </label>
 
             <label>
                 Durée (secondes)
-                <input id="durationInput" type="number"
-                    min="0.1" step="0.1" value="${clip.duration}">
+                <input id="durationInput" type="number" min="0.1" step="0.1" value="${clip.duration}">
             </label>
         </div>
 
-        <p class="subtitle">
-            Durée originale : ${clip.duree.toFixed(1)} secondes
-        </p>
-
-        <div class="clip-controls">
-            <button id="saveClip">Appliquer les réglages</button>
-            <button class="delete" id="deleteClip">Supprimer le clip</button>
-            <button id="exportClip">Créer cet extrait</button>
-        </div>
+        <button id="saveClip">Appliquer les réglages</button>
+        <button class="delete" id="deleteClip">Supprimer le clip</button>
+        <button id="exportClip">Créer cet extrait</button>
     `;
 
     document.getElementById("saveClip").onclick = () => {
@@ -382,15 +403,27 @@ function renderEditor() {
         clip.start = start;
         clip.duration = duration;
 
-        status.textContent = "Réglages du clip enregistrés.";
+        status.textContent = "Réglages enregistrés.";
+
+        if (videoPlayer.dataset.source) {
+            videoPlayer.currentTime = clip.start;
+        }
+
         renderTimeline();
     };
 
     document.getElementById("deleteClip").onclick = () => {
         clips = clips.filter(c => c.id !== selectedId);
         selectedId = null;
+
+        videoPlayer.pause();
+        videoPlayer.removeAttribute("src");
+        videoPlayer.load();
+        videoPlayer.dataset.source = "";
+        playerName.textContent = "Aucune vidéo sélectionnée";
+
         renderTimeline();
-        status.textContent = "Clip supprimé de la timeline.";
+        status.textContent = "Clip supprimé.";
     };
 
     document.getElementById("exportClip").onclick = async () => {
@@ -415,9 +448,7 @@ function renderEditor() {
         try {
             const response = await fetch("/cut", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     video: clip.nom,
                     start: start,
@@ -490,6 +521,10 @@ form.addEventListener("submit", async function(event) {
 
         status.textContent = result.message;
         renderTimeline();
+
+        if (result.videos.length > 0) {
+            selectClip(clips[clips.length - result.videos.length].id);
+        }
 
     } catch (error) {
         status.textContent = error.message;
