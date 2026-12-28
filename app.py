@@ -41,7 +41,8 @@ def upload():
             infos = get_video_info(chemin)
             duree = float(infos["format"]["duration"])
         except Exception:
-            os.remove(chemin)
+            if os.path.exists(chemin):
+                os.remove(chemin)
             continue
 
         noms.append({
@@ -56,6 +57,17 @@ def upload():
         "message": "Vidéos importées et analysées !",
         "videos": noms
     })
+
+
+@app.route("/preview/<nom>")
+def preview(nom):
+    nom = secure_filename(nom)
+    chemin = os.path.join(UPLOAD_FOLDER, nom)
+
+    if not os.path.isfile(chemin):
+        return jsonify({"erreur": "Vidéo introuvable"}), 404
+
+    return send_file(chemin, conditional=True)
 
 
 @app.route("/cut", methods=["POST"])
@@ -104,8 +116,13 @@ def download(nom):
 
 @app.errorhandler(413)
 def fichier_trop_volumineux(error):
-    return jsonify({"erreur": "Vidéo trop volumineuse. Maximum : 500 Mo."}), 413
+    return jsonify({
+        "erreur": "Vidéo trop volumineuse. Maximum : 500 Mo."
+    }), 413
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 10000))
+    )
