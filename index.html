@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONTAGE IA</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #090a12;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 750px;
+    text-align: center;
+    background: #141522;
+    border: 1px solid #29283d;
+    border-radius: 20px;
+    padding: 35px 20px;
+}
+
+h1 {
+    font-size: 34px;
+    letter-spacing: 4px;
+}
+
+.subtitle {
+    color: #9999ad;
+}
+
+.upload {
+    margin-top: 35px;
+    padding: 30px 15px;
+    border: 2px dashed #8655ff;
+    border-radius: 15px;
+    background: #1b1a2b;
+}
+
+input {
+    margin: 25px 0;
+    max-width: 100%;
+}
+
+button {
+    background: linear-gradient(135deg, #8655ff, #5429c9);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 15px 25px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#status {
+    color: #b99aff;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>MONTAGE IA</h1>
+
+<p class="subtitle">
+Ton studio de montage vidéo intelligent.
+</p>
+
+<div class="upload">
+
+<h2>Importer tes vidéos</h2>
+
+<form id="uploadForm">
+
+<input
+type="file"
+name="videos"
+accept="video/*"
+multiple
+required
+>
+
+<br>
+
+<button type="submit">
+Importer les vidéos
+</button>
+
+</form>
+
+<p id="status"></p>
+
+</div>
+</div>
+
+<script>
+document.getElementById("uploadForm")
+.addEventListener("submit", async function(e) {
+
+e.preventDefault();
+
+const status = document.getElementById("status");
+const data = new FormData(this);
+
+status.textContent = "Envoi des vidéos...";
+
+try {
+const response = await fetch("/upload", {
+method: "POST",
+body: data
+});
+
+const result = await response.json();
+
+status.textContent =
+result.message || result.erreur;
+
+} catch (error) {
+status.textContent = "Erreur lors de l'envoi.";
+}
+
+});
+</script>
+
+</body>
+</html>
