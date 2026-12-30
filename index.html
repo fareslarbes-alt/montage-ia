@@ -1,178 +1,37 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MONTAGE IA</title>
-
 <style>
 * { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    min-height: 100vh;
-    background: #090a12;
-    color: white;
-    font-family: Arial, sans-serif;
-    padding: 20px;
-}
-
-.container {
-    width: 100%;
-    max-width: 1000px;
-    margin: auto;
-}
-
-header {
-    text-align: center;
-    padding: 25px 10px;
-}
-
-h1 {
-    font-size: 32px;
-    letter-spacing: 5px;
-}
-
+body { margin: 0; min-height: 100vh; background: #090a12; color: white; font-family: Arial, sans-serif; padding: 20px; }
+.container { width: 100%; max-width: 1000px; margin: auto; }
+header { text-align: center; padding: 25px 10px; }
+h1 { font-size: 32px; letter-spacing: 5px; }
 .subtitle { color: #9999ad; }
-
-.panel {
-    background: #141522;
-    border: 1px solid #29283d;
-    border-radius: 16px;
-    padding: 22px;
-    margin-bottom: 20px;
-}
-
-.upload {
-    text-align: center;
-    border: 2px dashed #8655ff;
-    border-radius: 14px;
-    padding: 25px 12px;
-    background: #1b1a2b;
-}
-
-input[type="file"] {
-    display: block;
-    margin: 20px auto;
-    max-width: 100%;
-}
-
-button {
-    background: linear-gradient(135deg, #8655ff, #5429c9);
-    color: white;
-    border: none;
-    border-radius: 9px;
-    padding: 12px 18px;
-    font-size: 14px;
-    cursor: pointer;
-    margin: 5px;
-}
-
-button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
-
+.panel { background: #141522; border: 1px solid #29283d; border-radius: 16px; padding: 22px; margin-bottom: 20px; }
+.upload { text-align: center; border: 2px dashed #8655ff; border-radius: 14px; padding: 25px 12px; background: #1b1a2b; }
+input[type="file"] { display: block; margin: 20px auto; max-width: 100%; }
+button { background: linear-gradient(135deg, #8655ff, #5429c9); color: white; border: none; border-radius: 9px; padding: 12px 18px; font-size: 14px; cursor: pointer; margin: 5px; }
+button:disabled { opacity: .5; cursor: not-allowed; }
 .delete { background: #a82f48; }
-
-#status {
-    color: #b99aff;
-    margin-top: 18px;
-    overflow-wrap: anywhere;
-}
-
-#videoPlayer {
-    width: 100%;
-    max-height: 420px;
-    background: black;
-    border-radius: 12px;
-    margin-top: 10px;
-}
-
-.player-name {
-    color: #b99aff;
-    overflow-wrap: anywhere;
-}
-
-.timeline {
-    background: #0d0e18;
-    border: 1px solid #303047;
-    border-radius: 12px;
-    padding: 15px;
-    min-height: 110px;
-    overflow-x: auto;
-}
-
-#clips {
-    display: flex;
-    gap: 10px;
-    min-height: 75px;
-    align-items: stretch;
-}
-
-.clip {
-    flex: 0 0 190px;
-    background: #29213f;
-    border: 1px solid #8655ff;
-    border-radius: 10px;
-    padding: 12px;
-    cursor: grab;
-    text-align: left;
-}
-
-.clip.selected {
-    border: 2px solid #c2a7ff;
-    background: #403064;
-}
-
+#status { color: #b99aff; margin-top: 18px; overflow-wrap: anywhere; }
+#videoPlayer { width: 100%; max-height: 420px; background: black; border-radius: 12px; margin-top: 10px; }
+.player-name { color: #b99aff; overflow-wrap: anywhere; }
+.timeline { background: #0d0e18; border: 1px solid #303047; border-radius: 12px; padding: 15px; min-height: 110px; overflow-x: auto; }
+#clips { display: flex; gap: 10px; min-height: 75px; align-items: stretch; }
+.clip { flex: 0 0 190px; background: #29213f; border: 1px solid #8655ff; border-radius: 10px; padding: 12px; cursor: grab; text-align: left; }
+.clip.selected { border: 2px solid #c2a7ff; background: #403064; }
 .clip.dragging { opacity: .4; }
-
-.clip strong {
-    display: block;
-    overflow-wrap: anywhere;
-    font-size: 13px;
-    margin-bottom: 8px;
-}
-
+.clip strong { display: block; overflow-wrap: anywhere; font-size: 13px; margin-bottom: 8px; }
 .clip small { color: #c5b3ff; }
-
-.editor {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 15px;
-}
-
-.editor label {
-    color: #aaaabe;
-    font-size: 13px;
-}
-
-.editor input {
-    width: 100%;
-    margin-top: 7px;
-    padding: 11px;
-    background: #090a12;
-    border: 1px solid #393950;
-    border-radius: 8px;
-    color: white;
-}
-
-.empty {
-    color: #77778b;
-    text-align: center;
-    width: 100%;
-    padding: 20px;
-}
-
-#exports a {
-    display: block;
-    color: #b99aff;
-    margin-top: 12px;
-    overflow-wrap: anywhere;
-}
-
+.editor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 15px; }
+.editor label { color: #aaaabe; font-size: 13px; }
+.editor input { width: 100%; margin-top: 7px; padding: 11px; background: #090a12; border: 1px solid #393950; border-radius: 8px; color: white; }
+.empty { color: #77778b; text-align: center; width: 100%; padding: 20px; }
+#exports a { display: block; color: #b99aff; margin-top: 12px; overflow-wrap: anywhere; }
 @media(max-width: 550px) {
     body { padding: 12px; }
     h1 { font-size: 26px; }
@@ -182,7 +41,6 @@ button:disabled {
 </head>
 
 <body>
-
 <div class="container">
 
 <header>
@@ -193,12 +51,10 @@ button:disabled {
 <section class="panel">
 <div class="upload">
 <h2>Importer tes vidéos</h2>
-
 <form id="uploadForm">
 <input type="file" name="videos" accept="video/*" multiple required>
 <button type="submit">Importer les vidéos</button>
 </form>
-
 <p id="status"></p>
 </div>
 </section>
@@ -206,14 +62,12 @@ button:disabled {
 <section class="panel">
 <h2>Prévisualisation</h2>
 <p class="player-name" id="playerName">Aucune vidéo sélectionnée</p>
-
 <video id="videoPlayer" controls playsinline preload="metadata"></video>
 </section>
 
 <section class="panel">
 <h2>Ma timeline</h2>
 <p class="subtitle">Sélectionne un clip pour le prévisualiser. Déplace-le pour changer son ordre.</p>
-
 <div class="timeline">
 <div id="clips">
 <div class="empty">Importe des vidéos pour commencer.</div>
@@ -263,11 +117,9 @@ function formatTime(seconds) {
 function selectClip(id) {
     selectedId = id;
     const clip = clips.find(c => c.id === id);
-
     if (!clip) return;
 
     const source = "/preview/" + encodeURIComponent(clip.nom);
-
     if (videoPlayer.dataset.source !== source) {
         videoPlayer.pause();
         videoPlayer.src = source;
@@ -276,10 +128,7 @@ function selectClip(id) {
 
     playerName.textContent = clip.nom;
 
-    const seekToClip = () => {
-        videoPlayer.currentTime = clip.start;
-    };
-
+    const seekToClip = () => { videoPlayer.currentTime = clip.start; };
     if (videoPlayer.readyState >= 1) {
         seekToClip();
     } else {
@@ -294,10 +143,8 @@ function renderTimeline() {
     clipsContainer.innerHTML = "";
 
     if (clips.length === 0) {
-        clipsContainer.innerHTML =
-            '<div class="empty">Aucun clip dans la timeline.</div>';
-        editor.innerHTML =
-            '<p class="subtitle">Sélectionne un clip dans la timeline.</p>';
+        clipsContainer.innerHTML = '<div class="empty">Aucun clip dans la timeline.</div>';
+        editor.innerHTML = '<p class="subtitle">Sélectionne un clip dans la timeline.</p>';
         return;
     }
 
@@ -317,7 +164,6 @@ function renderTimeline() {
         duration.textContent = formatTime(clip.duration);
 
         element.append(name, duration);
-
         element.addEventListener("click", () => selectClip(clip.id));
 
         element.addEventListener("dragstart", () => {
@@ -325,19 +171,14 @@ function renderTimeline() {
             element.classList.add("dragging");
         });
 
-        element.addEventListener("dragover", event => {
-            event.preventDefault();
-        });
+        element.addEventListener("dragover", event => event.preventDefault());
 
         element.addEventListener("drop", event => {
             event.preventDefault();
-
-            const targetId = clip.id;
-            if (!draggedId || draggedId === targetId) return;
+            if (!draggedId || draggedId === clip.id) return;
 
             const from = clips.findIndex(c => c.id === draggedId);
-            const to = clips.findIndex(c => c.id === targetId);
-
+            const to = clips.findIndex(c => c.id === clip.id);
             const moved = clips.splice(from, 1)[0];
             clips.splice(to, 0, moved);
 
@@ -360,26 +201,22 @@ function renderEditor() {
     const clip = clips.find(c => c.id === selectedId);
 
     if (!clip) {
-        editor.innerHTML =
-            '<p class="subtitle">Sélectionne un clip dans la timeline.</p>';
+        editor.innerHTML = '<p class="subtitle">Sélectionne un clip dans la timeline.</p>';
         return;
     }
 
     editor.innerHTML = `
         <p><strong>${escapeHTML(clip.nom)}</strong></p>
-
         <div class="editor">
             <label>
                 Début (secondes)
                 <input id="startInput" type="number" min="0" step="0.1" value="${clip.start}">
             </label>
-
             <label>
                 Durée (secondes)
                 <input id="durationInput" type="number" min="0.1" step="0.1" value="${clip.duration}">
             </label>
         </div>
-
         <button id="saveClip">Appliquer les réglages</button>
         <button class="delete" id="deleteClip">Supprimer le clip</button>
         <button id="exportClip">Créer cet extrait</button>
@@ -389,20 +226,14 @@ function renderEditor() {
         const start = Number(document.getElementById("startInput").value);
         const duration = Number(document.getElementById("durationInput").value);
 
-        if (
-            !Number.isFinite(start) ||
-            !Number.isFinite(duration) ||
-            start < 0 ||
-            duration <= 0 ||
-            start + duration > clip.duree
-        ) {
+        if (!Number.isFinite(start) || !Number.isFinite(duration) ||
+            start < 0 || duration <= 0 || start + duration > clip.duree) {
             alert("Vérifie le début et la durée du clip.");
             return;
         }
 
         clip.start = start;
         clip.duration = duration;
-
         status.textContent = "Réglages enregistrés.";
 
         if (videoPlayer.dataset.source) {
@@ -430,13 +261,8 @@ function renderEditor() {
         const start = Number(document.getElementById("startInput").value);
         const duration = Number(document.getElementById("durationInput").value);
 
-        if (
-            !Number.isFinite(start) ||
-            !Number.isFinite(duration) ||
-            start < 0 ||
-            duration <= 0 ||
-            start + duration > clip.duree
-        ) {
+        if (!Number.isFinite(start) || !Number.isFinite(duration) ||
+            start < 0 || duration <= 0 || start + duration > clip.duree) {
             alert("Vérifie le début et la durée du clip.");
             return;
         }
@@ -449,15 +275,10 @@ function renderEditor() {
             const response = await fetch("/cut", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    video: clip.nom,
-                    start: start,
-                    duration: duration
-                })
+                body: JSON.stringify({ video: clip.nom, start: start, duration: duration })
             });
 
             const result = await response.json();
-
             if (!response.ok) {
                 throw new Error(result.erreur || "Erreur d'export");
             }
@@ -469,7 +290,6 @@ function renderEditor() {
 
             exportsContainer.appendChild(link);
             status.textContent = "Extrait créé avec succès !";
-
         } catch (error) {
             status.textContent = error.message;
         } finally {
@@ -498,11 +318,7 @@ form.addEventListener("submit", async function(event) {
     status.textContent = "Envoi et analyse des vidéos...";
 
     try {
-        const response = await fetch("/upload", {
-            method: "POST",
-            body: data
-        });
-
+        const response = await fetch("/upload", { method: "POST", body: data });
         const result = await response.json();
 
         if (!response.ok) {
@@ -525,7 +341,6 @@ form.addEventListener("submit", async function(event) {
         if (result.videos.length > 0) {
             selectClip(clips[clips.length - result.videos.length].id);
         }
-
     } catch (error) {
         status.textContent = error.message;
     } finally {
@@ -533,6 +348,7 @@ form.addEventListener("submit", async function(event) {
     }
 });
 </script>
+<script src="/montage.js"></script>
 
 </body>
 </html>
