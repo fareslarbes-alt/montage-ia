@@ -4,10 +4,12 @@ from editor import get_video_info, cut_video
 import os
 import uuid
 from montage import montage
+from studio import studio
 
 app = Flask(__name__, template_folder=".")
 app.config["MAX_CONTENT_LENGTH"] = 500 * 1024 * 1024
 app.register_blueprint(montage)
+app.register_blueprint(studio)
 
 UPLOAD_FOLDER = "uploads"
 EXPORT_FOLDER = "exports"
